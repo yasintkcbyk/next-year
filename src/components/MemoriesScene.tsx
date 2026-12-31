@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { MailOpen, X } from 'lucide-react';
 import { experienceConfig, type Locale, type MemoryItem } from '../config/experienceConfig';
 import { formatDurationCompact } from '../lib/timeline';
 
@@ -10,6 +10,7 @@ interface MemoriesSceneProps {
   autoRevealProgress: number;
   remainingSec: number;
   onCardFlipSound: () => void;
+  onShowFinalMessage: () => void;
 }
 
 export function MemoriesScene({
@@ -18,6 +19,7 @@ export function MemoriesScene({
   autoRevealProgress,
   remainingSec,
   onCardFlipSound,
+  onShowFinalMessage,
 }: MemoriesSceneProps) {
   // Each device maintains its own independent reveal state.
   const [revealedIds, setRevealedIds] = useState<Set<string>>(() => new Set());
@@ -133,6 +135,19 @@ export function MemoriesScene({
         })}
       </div>
 
+      {revealedIds.size === memories.length && (
+        <motion.div
+          className="memories-finale-action"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <button type="button" className="btn-primary" onClick={onShowFinalMessage}>
+            <MailOpen size={16} />
+            {experienceConfig.ui.openLetter[locale]}
+          </button>
+        </motion.div>
+      )}
+
       {/* Editorial Memory Lightbox */}
       <AnimatePresence>
         {activeMemory && (
@@ -160,7 +175,6 @@ export function MemoriesScene({
                 <span className="memory-card-date">{activeMemory.dateLabel}</span>
                 <h2 className="lightbox-month">{activeMemory.month[locale]}</h2>
                 <p className="lightbox-caption">{activeMemory.caption[locale]}</p>
-                <p className="lightbox-note">“{activeMemory.poeticNote[locale]}”</p>
                 <div>
                   <button
                     type="button"

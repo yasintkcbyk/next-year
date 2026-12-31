@@ -1,25 +1,25 @@
 :root {
-  /* Palette — Midnight Velvet & Champagne Gold */
-  --bg-obsidian: #0b0a09;
-  --bg-espresso: #15120f;
-  --bg-surface: rgba(24, 20, 17, 0.78);
-  --bg-surface-strong: rgba(20, 16, 13, 0.92);
+  /* Palette — Evergreen, cranberry, and New Year gold */
+  --bg-obsidian: #08110f;
+  --bg-espresso: #10201a;
+  --bg-surface: rgba(16, 32, 26, 0.78);
+  --bg-surface-strong: rgba(11, 24, 19, 0.94);
   --paper-ivory: #f5ede0;
   --paper-cream: #efe4d2;
   --ink-dark: #251d17;
   --ink-muted: #5e4f42;
 
-  --text-primary: #f6efe4;
-  --text-secondary: rgba(246, 239, 228, 0.72);
-  --text-tertiary: rgba(246, 239, 228, 0.48);
+  --text-primary: #fff8e9;
+  --text-secondary: rgba(255, 248, 233, 0.74);
+  --text-tertiary: rgba(255, 248, 233, 0.5);
 
-  --gold: #d4af73;
-  --gold-soft: #e6cb99;
-  --gold-deep: #9c7a45;
-  --rose-amber: #c48a69;
+  --gold: #e7bd53;
+  --gold-soft: #f7e4a4;
+  --gold-deep: #a97931;
+  --rose-amber: #d75c68;
 
-  --border-subtle: rgba(244, 226, 194, 0.14);
-  --border-warm: rgba(212, 175, 115, 0.34);
+  --border-subtle: rgba(232, 241, 220, 0.16);
+  --border-warm: rgba(231, 189, 83, 0.38);
 
   /* Typography */
   --font-display: 'Noto Serif', Georgia, 'Times New Roman', serif;
@@ -60,7 +60,7 @@ body,
 }
 
 body {
-  background: radial-gradient(circle at 50% 25%, #1c1611 0%, #0d0b09 55%, #070605 100%);
+  background: radial-gradient(circle at 50% 25%, #14251d 0%, #0b1511 55%, #060b09 100%);
 }
 
 /* Subtle analog cinema grain overlay */
@@ -81,7 +81,7 @@ body {
   height: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 20%, #1d1610 0%, #0b0a09 62%, #060504 100%);
+  background: radial-gradient(circle at 50% 20%, #17271e 0%, #08110f 62%, #050907 100%);
 }
 
 .scene-layer {
@@ -108,6 +108,30 @@ body {
   border-radius: 50%;
   background: rgba(247, 224, 179, 0.7);
   animation: twinkle var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.snowfall-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -8vh;
+  border-radius: 50%;
+  background: rgba(235, 247, 255, 0.86);
+  box-shadow: 0 0 7px rgba(205, 232, 255, 0.38);
+  animation: snowfall var(--snow-duration, 18s) linear var(--snow-delay, 0s) infinite;
+  will-change: transform;
+}
+
+@keyframes snowfall {
+  0% { transform: translate3d(0, -10vh, 0); }
+  50% { transform: translate3d(var(--snow-drift), 50vh, 0); }
+  100% { transform: translate3d(var(--snow-end-drift), 112vh, 0); }
 }
 
 @keyframes twinkle {
@@ -583,7 +607,7 @@ body {
 
 /* ==================== FIREWORKS SCENE ==================== */
 .fireworks-scene {
-  background: radial-gradient(circle at 50% 85%, #1d150f 0%, #0d0b0c 48%, #050507 100%);
+  background: radial-gradient(circle at 50% 85%, #173223 0%, #0b1712 48%, #050908 100%);
 }
 
 .fireworks-canvas {
@@ -602,7 +626,7 @@ body {
   justify-content: flex-end;
   padding: 0 24px calc(54px + var(--safe-bottom));
   text-align: center;
-  background: linear-gradient(180deg, transparent 55%, rgba(8, 6, 5, 0.58) 100%);
+  background: linear-gradient(180deg, transparent 55%, rgba(4, 10, 7, 0.62) 100%);
 }
 
 .fireworks-year {
@@ -735,7 +759,7 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  background: radial-gradient(circle at 50% 10%, #1d1610 0%, #0b0a09 60%, #070605 100%);
+  background: radial-gradient(circle at 50% 10%, #183025 0%, #08110f 60%, #050907 100%);
 }
 
 .memories-header {
@@ -776,6 +800,17 @@ body {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.8vw, 18px);
   padding-bottom: 18px;
+}
+
+.memories-finale-action {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 18px 0 calc(8px + var(--safe-bottom));
+  background: linear-gradient(180deg, transparent, rgba(5, 12, 9, 0.94) 38%);
 }
 
 @media (max-width: 900px) {
@@ -826,8 +861,8 @@ body {
 
 .memory-card-back {
   background:
-    radial-gradient(circle at 50% 28%, rgba(212, 175, 115, 0.14) 0%, transparent 55%),
-    linear-gradient(155deg, #1b1510 0%, #110d0a 100%);
+    radial-gradient(circle at 50% 28%, rgba(65, 153, 101, 0.2) 0%, transparent 55%),
+    linear-gradient(155deg, #14291e 0%, #0b1711 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1070,8 +1105,9 @@ body {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   background:
-    radial-gradient(circle at 50% 22%, rgba(212, 175, 115, 0.14) 0%, transparent 52%),
-    linear-gradient(180deg, #0c0a09 0%, #15100c 52%, #0a0807 100%);
+    radial-gradient(circle at 12% 18%, rgba(184, 55, 70, 0.2) 0%, transparent 42%),
+    radial-gradient(circle at 78% 12%, rgba(231, 189, 83, 0.14) 0%, transparent 42%),
+    linear-gradient(180deg, #0a1711 0%, #10231a 52%, #07100c 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1112,6 +1148,23 @@ body {
   pointer-events: none;
   background: radial-gradient(circle at 60% 58%, rgba(255, 218, 146, 0.14) 0%, transparent 45%);
   animation: lanternPulse 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-star,
+  .character-halo {
+    animation: none;
+  }
+
+  .snowflake {
+    top: var(--snow-rest-top);
+    transform: none;
+    animation: none;
+  }
+
+  .memory-card-inner {
+    transition: none;
+  }
 }
 
 @keyframes lanternPulse {

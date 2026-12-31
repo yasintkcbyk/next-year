@@ -16,6 +16,8 @@ export class AudioEngine {
   private activeTrack: TrackKey | null = null;
   private currentVideoDucked = false;
   private audioCtx: AudioContext | null = null;
+  private newYearMotifGain: GainNode | null = null;
+  private newYearMotifInterval: number | null = null;
 
   constructor() {
     this.initElements();
@@ -56,6 +58,11 @@ export class AudioEngine {
         if (this.audioCtx.state === 'suspended') {
           await this.audioCtx.resume().catch(() => undefined);
         }
+        if (!this.newYearMotifGain) {
+          this.newYearMotifGain = this.audioCtx.createGain();
+          this.newYearMotifGain.gain.value = 0.28;
+          this.newYearMotifGain.connect(this.audioCtx.destination);
+        }
         // Short silent pulse to unlock iOS WebKit audio routing
         const osc = this.audioCtx.createOscillator();
         const gain = this.audioCtx.createGain();
@@ -94,11 +101,19 @@ export class AudioEngine {
 
   public setMuted(nextMuted: boolean): void {
     this.muted = nextMuted;
+    if (this.newYearMotifGain && this.audioCtx) {
+      this.newYearMotifGain.gain.setTargetAtTime(nextMuted ? 0 : 0.28, this.audioCtx.currentTime, 0.06);
+    }
     for (const [key, el] of this.elements.entries()) {
       el.muted = nextMuted;
       if (!nextMuted && this.unlocked && key === this.activeTrack && el.paused) {
         void el.play().catch(() => undefined);
       }
+    }
+    if (nextMuted) {
+      this.stopNewYearMotif();
+    } else if (this.activeTrack === 'fireworks') {
+      this.startNewYearMotif();
     }
   }
 
@@ -136,6 +151,11 @@ export class AudioEngine {
     if (target === this.activeTrack && ducked === this.currentVideoDucked) return;
     this.activeTrack = target;
     this.currentVideoDucked = ducked;
+    if (target === 'fireworks') {
+      this.startNewYearMotif();
+    } else {
+      this.stopNewYearMotif();
+    }
 
     if (!this.unlocked) return;
 
@@ -166,6 +186,65 @@ export class AudioEngine {
       } else {
         this.fadeElement(key, 0, cfg.fadeOutMs, true);
       }
+    }
+    if (activeKey === 'fireworks') {
+      this.startNewYearMotif();
+    } else {
+      this.stopNewYearMotif();
+    }
+  }
+
+  private startNewYearMotif(): void {
+    const ctx = this.audioCtx;
+    const output = this.newYearMotifGain;
+    if (!ctx || !output || !this.unlocked || this.muted || this.newYearMotifInterval !== null) return;
+
+    const melody = [
+      659.25, 783.99, 987.77, 783.99, 880, 1046.5,
+      987.77, 783.99, 698.46, 880, 1046.5, 1318.51,
+    ];
+    const playPhrase = () => {
+      if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+      const phraseStart = ctx.currentTime + 0.08;
+
+      melody.forEach((frequency, index) => {
+        const noteStart = phraseStart + index * 0.36;
+        const fundamental = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const fundamentalGain = ctx.createGain();
+        const overtoneGain = ctx.createGain();
+
+        fundamental.type = 'sine';
+        fundamental.frequency.setValueAtTime(frequency, noteStart);
+        overtone.type = 'sine';
+        overtone.frequency.setValueAtTime(frequency * 2.01, noteStart);
+
+        fundamentalGain.gain.setValueAtTime(0.0001, noteStart);
+        fundamentalGain.gain.exponentialRampToValueAtTime(0.09, noteStart + 0.025);
+        fundamentalGain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.88);
+        overtoneGain.gain.setValueAtTime(0.0001, noteStart);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.025, noteStart + 0.02);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.55);
+
+        fundamental.connect(fundamentalGain);
+        overtone.connect(overtoneGain);
+        fundamentalGain.connect(output);
+        overtoneGain.connect(output);
+        fundamental.start(noteStart);
+        overtone.start(noteStart);
+        fundamental.stop(noteStart + 0.9);
+        overtone.stop(noteStart + 0.6);
+      });
+    };
+
+    playPhrase();
+    this.newYearMotifInterval = window.setInterval(playPhrase, 5_200);
+  }
+
+  private stopNewYearMotif(): void {
+    if (this.newYearMotifInterval !== null) {
+      window.clearInterval(this.newYearMotifInterval);
+      this.newYearMotifInterval = null;
     }
   }
 
@@ -302,6 +381,7 @@ export class AudioEngine {
   }
 
   public dispose(): void {
+    this.stopNewYearMotif();
     for (const timer of this.fadeTimers.values()) {
       window.clearInterval(timer);
     }

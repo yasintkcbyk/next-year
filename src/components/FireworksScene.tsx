@@ -88,6 +88,13 @@ function evalBallistic(vx: number, vy: number, drag: number, gravity: number, t:
   return [dx, dy];
 }
 
+function traceHeartPath(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+  ctx.moveTo(x, y + size * 0.62);
+  ctx.bezierCurveTo(x - size * 1.24, y - size * 0.08, x - size * 0.92, y - size * 1.13, x, y - size * 0.5);
+  ctx.bezierCurveTo(x + size * 0.92, y - size * 1.13, x + size * 1.24, y - size * 0.08, x, y + size * 0.62);
+  ctx.closePath();
+}
+
 export function FireworksScene({
   locale,
   getElapsedMs,
@@ -102,7 +109,9 @@ export function FireworksScene({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
+    let lastFrameAt = 0;
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -121,10 +130,10 @@ export function FireworksScene({
 
     const drawSkyBackdrop = (elapsed: number) => {
       const grad = ctx.createLinearGradient(0, 0, 0, height);
-      grad.addColorStop(0, '#05060a');
-      grad.addColorStop(0.55, '#0d0c11');
-      grad.addColorStop(0.86, '#1c1510');
-      grad.addColorStop(1, '#261a11');
+      grad.addColorStop(0, '#050b0a');
+      grad.addColorStop(0.55, '#0b1713');
+      grad.addColorStop(0.86, '#102119');
+      grad.addColorStop(1, '#171b12');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
@@ -143,7 +152,13 @@ export function FireworksScene({
       }
     };
 
-    const renderFrame = () => {
+    const renderFrame = (frameTime: number) => {
+      if (prefersReducedMotion && frameTime - lastFrameAt < 1000 / 30) {
+        rafId = window.requestAnimationFrame(renderFrame);
+        return;
+      }
+      lastFrameAt = frameTime;
+
       const elapsedSec = getElapsedMs() / 1000 - sceneStartSec;
       const t = Math.max(0, Math.min(sceneDurationSec + 2, elapsedSec));
       const scale = Math.min(width, height) / 560;
@@ -214,9 +229,9 @@ export function FireworksScene({
           const particles = getParticlesForShell(shell);
 
           // Core burst bloom flash
-          if (age < 0.28) {
-            const flashAlpha = (1 - age / 0.28) * 0.72;
-            const flashR = (18 + age * 140) * scale;
+          if (age < 0.42) {
+            const flashAlpha = (1 - age / 0.42) * 0.38;
+            const flashR = (14 + age * 100) * scale;
             const fg = ctx.createRadialGradient(bx, by, 1, bx, by, flashR);
             fg.addColorStop(0, `rgba(255, 248, 228, ${flashAlpha.toFixed(3)})`);
             fg.addColorStop(0.5, `rgba(235, 190, 118, ${(flashAlpha * 0.35).toFixed(3)})`);
@@ -227,7 +242,24 @@ export function FireworksScene({
             ctx.fill();
           }
 
-          for (const pt of particles) {
+          if (shell.style === 'heart') {
+            const heartProgress = Math.min(1, age / 0.7);
+            const heartAlpha = Math.max(0, 1 - age / 2.7);
+            const heartSize = 48 * scale * heartProgress;
+            ctx.save();
+            ctx.globalAlpha = heartAlpha * 0.9;
+            ctx.strokeStyle = shell.accentColor;
+            ctx.lineWidth = Math.max(1.5, 2.4 * scale);
+            ctx.shadowColor = shell.color;
+            ctx.shadowBlur = 12 * scale;
+            ctx.beginPath();
+            traceHeartPath(ctx, bx, by, heartSize);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (let particleIndex = 0; particleIndex < particles.length; particleIndex++) {
+            const pt = particles[particleIndex];
             if (age > pt.life) continue;
             const lifeFrac = age / pt.life;
             const vx = Math.cos(pt.angle) * pt.speed * scale;
@@ -238,7 +270,7 @@ export function FireworksScene({
             const tailAge = Math.max(0, age - (shell.style === 'willow' ? 0.16 : 0.085));
             const [tx, ty] = evalBallistic(vx, vy, pt.drag, grav, tailAge);
 
-            const twinkle = lifeFrac > 0.58 ? 0.65 + 0.35 * Math.sin(age * 28 + pt.twinkleOffset) : 1;
+            const twinkle = lifeFrac > 0.58 ? 0.84 + 0.16 * Math.sin(age * 3.2 + pt.twinkleOffset) : 1;
             const alpha = Math.max(0, Math.pow(1 - lifeFrac, 1.45) * twinkle);
 
             ctx.strokeStyle = pt.useAccent ? shell.accentColor : shell.color;
@@ -252,7 +284,11 @@ export function FireworksScene({
             ctx.fillStyle = pt.useAccent ? '#fffaf0' : shell.color;
             ctx.globalAlpha = alpha;
             ctx.beginPath();
-            ctx.arc(bx + px, by + py, Math.max(0.8, pt.size * scale * (1 - lifeFrac * 0.55)), 0, Math.PI * 2);
+            if (shell.style === 'heart' && particleIndex % 6 === 0) {
+              traceHeartPath(ctx, bx + px, by + py, Math.max(2.5, pt.size * scale * 1.4));
+            } else {
+              ctx.arc(bx + px, by + py, Math.max(0.8, pt.size * scale * (1 - lifeFrac * 0.55)), 0, Math.PI * 2);
+            }
             ctx.fill();
           }
           ctx.globalAlpha = 1;

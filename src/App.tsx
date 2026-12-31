@@ -8,7 +8,6 @@ import { PrestartScene } from './components/PrestartScene';
 import { FireworksScene } from './components/FireworksScene';
 import { EggScene } from './components/EggScene';
 import { MemoriesScene } from './components/MemoriesScene';
-import { VideoScene } from './components/VideoScene';
 import { FinaleScene } from './components/FinaleScene';
 import { SyncDrawer } from './components/SyncDrawer';
 
@@ -36,7 +35,7 @@ export function App() {
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [muted, setMuted] = useState(false);
   const [syncDrawerOpen, setSyncDrawerOpen] = useState(false);
-  const [actualVideoDurationSec, setActualVideoDurationSec] = useState<number | null>(null);
+  const [finalMessageOpen, setFinalMessageOpen] = useState(false);
   const audioRef = useRef<AudioEngine | null>(null);
 
   const {
@@ -47,7 +46,8 @@ export function App() {
     getNowMs,
     getElapsedMs,
     recalibrate,
-  } = useGlobalTimeline(actualVideoDurationSec);
+  } = useGlobalTimeline(null);
+  const displayScene = finalMessageOpen ? 'finale' : snapshot.scene;
 
   // Initialize AudioEngine once
   useEffect(() => {
@@ -61,8 +61,8 @@ export function App() {
 
   // Keep ambient soundtrack aligned with current scene
   useEffect(() => {
-    audioRef.current?.syncScene(snapshot.scene, snapshot.finaleLetterStage);
-  }, [snapshot.scene, snapshot.finaleLetterStage]);
+    audioRef.current?.syncScene(displayScene, displayScene === 'finale' || snapshot.finaleLetterStage);
+  }, [displayScene, snapshot.finaleLetterStage]);
 
   // Expose read-only telemetry hook for automated two-session sync verification
   useEffect(() => {
@@ -73,8 +73,8 @@ export function App() {
           startIso,
           elapsedMs,
           elapsedSec: elapsedMs / 1000,
-          scene: snapshot.scene,
-          sceneElapsedSec: snapshot.sceneElapsedSec,
+          scene: displayScene,
+          sceneElapsedSec: displayScene === snapshot.scene ? snapshot.sceneElapsedSec : 0,
           expectedVideoTimeSec: snapshot.expectedVideoTimeSec,
           videoDurationSec: snapshot.videoDurationSec,
           offsetMs: calibration.offsetMs,
@@ -86,7 +86,7 @@ export function App() {
     return () => {
       delete window.__NEW_YEAR_SYNC__;
     };
-  }, [startIso, getElapsedMs, snapshot, calibration]);
+  }, [startIso, getElapsedMs, snapshot, calibration, displayScene]);
 
   const handleUnlockAudio = useCallback(async () => {
     if (!audioRef.current) return;
@@ -129,6 +129,20 @@ export function App() {
     }));
   }, []);
 
+  const snowflakes = useMemo(() => {
+    return Array.from({ length: 42 }, (_, i) => ({
+      id: i,
+      left: `${(i * 43 + 17) % 100}%`,
+      size: `${1.5 + (i % 5) * 0.65}px`,
+      duration: `${15 + (i % 8) * 1.7}s`,
+      delay: `${-((i * 7) % 24)}s`,
+      drift: `${((i * 17) % 61) - 30}px`,
+      endDrift: `${((i * 29) % 51) - 25}px`,
+      restTop: `${(i * 31 + 9) % 92}%`,
+      opacity: 0.2 + (i % 5) * 0.07,
+    }));
+  }, []);
+
   const msRemaining = Math.max(0, -snapshot.elapsedMs);
   const isFinalTenSeconds = snapshot.scene === 'prestart' && msRemaining > 0 && msRemaining <= 10_000;
   const nowMs = getNowMs();
@@ -145,13 +159,34 @@ export function App() {
   return (
     <main
       className="experience-root"
-      data-scene={snapshot.scene}
+      data-scene={displayScene}
       data-elapsed-sec={snapshot.elapsedSec.toFixed(2)}
     >
       <div className="cinema-grain" aria-hidden="true" />
 
+      <div className="snowfall-layer" aria-hidden="true">
+        {snowflakes.map((flake) => (
+          <span
+            key={flake.id}
+            className="snowflake"
+            style={{
+              left: flake.left,
+              width: flake.size,
+              height: flake.size,
+              opacity: flake.opacity,
+              // @ts-expect-error custom CSS variables
+              '--snow-duration': flake.duration,
+              '--snow-delay': flake.delay,
+              '--snow-drift': flake.drift,
+              '--snow-end-drift': flake.endDrift,
+              '--snow-rest-top': flake.restTop,
+            }}
+          />
+        ))}
+      </div>
+
       {/* Subtle ambient starfield */}
-      {snapshot.scene !== 'fireworks' && snapshot.scene !== 'video' && !isFinalTenSeconds && (
+      {displayScene !== 'fireworks' && displayScene !== 'video' && !isFinalTenSeconds && (
         <div className="ambient-stars" aria-hidden="true">
           {ambientStars.map((st) => (
             <span
@@ -179,7 +214,7 @@ export function App() {
       >
         <div className="hud-group">
           <span className="hud-scene-label" data-testid="active-scene-label">
-            {ui.sceneNames[snapshot.scene][locale]}
+            {ui.sceneNames[displayScene][locale]}
           </span>
         </div>
 
@@ -225,7 +260,7 @@ export function App() {
 
       {/* Active Synchronized Scene */}
       <AnimatePresence mode="wait">
-        {snapshot.scene === 'prestart' && (
+        {displayScene === 'prestart' && (
           <motion.div
             key="prestart"
             className="scene-layer"
@@ -244,7 +279,7 @@ export function App() {
           </motion.div>
         )}
 
-        {snapshot.scene === 'fireworks' && (
+        {displayScene === 'fireworks' && (
           <motion.div
             key="fireworks"
             className="scene-layer"
@@ -262,7 +297,7 @@ export function App() {
           </motion.div>
         )}
 
-        {snapshot.scene === 'egg' && (
+        {displayScene === 'egg' && (
           <motion.div
             key="egg"
             className="scene-layer"
@@ -280,7 +315,7 @@ export function App() {
           </motion.div>
         )}
 
-        {snapshot.scene === 'memories' && (
+        {displayScene === 'memories' && (
           <motion.div
             key="memories"
             className="scene-layer"
@@ -295,34 +330,12 @@ export function App() {
               autoRevealProgress={snapshot.memoriesAutoRevealProgress}
               remainingSec={snapshot.memoriesRemainingSec}
               onCardFlipSound={handleCardFlipSound}
+              onShowFinalMessage={() => setFinalMessageOpen(true)}
             />
           </motion.div>
         )}
 
-        {snapshot.scene === 'video' && (
-          <motion.div
-            key="video"
-            className="scene-layer"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.9 }}
-          >
-            <VideoScene
-              locale={locale}
-              expectedVideoTimeSec={snapshot.expectedVideoTimeSec}
-              videoDurationSec={snapshot.videoDurationSec}
-              audioUnlocked={audioUnlocked}
-              muted={muted}
-              onUnlockAudio={handleUnlockAudio}
-              onVideoDurationDetected={(d) => setActualVideoDurationSec(d)}
-              getElapsedMs={getElapsedMs}
-              videoStartSec={snapshot.boundaries.videoStart}
-            />
-          </motion.div>
-        )}
-
-        {snapshot.scene === 'finale' && (
+        {displayScene === 'finale' && (
           <motion.div
             key="finale"
             className="scene-layer"
@@ -331,7 +344,7 @@ export function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 1.0 }}
           >
-            <FinaleScene locale={locale} autoLetterStage={snapshot.finaleLetterStage} />
+            <FinaleScene locale={locale} autoLetterStage={finalMessageOpen} />
           </motion.div>
         )}
       </AnimatePresence>

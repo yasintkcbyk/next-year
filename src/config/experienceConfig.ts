@@ -37,7 +37,7 @@ export interface SceneDurations {
   fireworksSec: number;
   eggSec: number;
   memoriesSec: number;
-  /** Default fallback duration if video metadata has not loaded yet or fails. */
+  /** Set to 0 to skip the video stage; otherwise used when video metadata is unavailable. */
   videoFallbackSec: number;
   /** Seconds spent in the character introduction before the letter unfolds automatically. */
   characterIntroSec: number;
@@ -158,7 +158,7 @@ export const experienceConfig: ExperienceConfig = {
     fireworksSec: 30,
     eggSec: 15,
     memoriesSec: 180,
-    videoFallbackSec: 36,
+    videoFallbackSec: 0,
     characterIntroSec: 12,
   },
 
@@ -171,10 +171,10 @@ export const experienceConfig: ExperienceConfig = {
     audio: {
       fireworks: {
         src: '/media/audio/fireworks.mp3',
-        volume: 0.72,
+        volume: 0.78,
         loop: true,
-        fadeInMs: 900,
-        fadeOutMs: 1100,
+        fadeInMs: 1200,
+        fadeOutMs: 1400,
       },
       egg: {
         src: '/media/audio/egg.mp3',
@@ -185,7 +185,7 @@ export const experienceConfig: ExperienceConfig = {
       },
       memories: {
         src: '/media/audio/memories.mp3',
-        volume: 0.62,
+        volume: 0.58,
         loop: true,
         fadeInMs: 1200,
         fadeOutMs: 1200,
@@ -206,10 +206,10 @@ export const experienceConfig: ExperienceConfig = {
       },
       letter: {
         src: '/media/audio/letter.mp3',
-        volume: 0.65,
+        volume: 0.6,
         loop: true,
-        fadeInMs: 1200,
-        fadeOutMs: 1400,
+        fadeInMs: 1600,
+        fadeOutMs: 1600,
       },
     },
   },
@@ -219,19 +219,19 @@ export const experienceConfig: ExperienceConfig = {
     duckDuringVideoVolume: 0.12,
   },
 
-  defaultLocale: 'kk',
+  defaultLocale: 'tr',
 
   memories: [
     {
       id: 'january',
       index: 0,
       monthKey: 'january',
-      image: '/media/memories/january.webp',
+      image: '/media/memories/january.jpeg',
       dateLabel: '01 · 2026',
       month: { kk: 'Қаңтар', tr: 'Ocak', en: 'January' },
       caption: {
         kk: 'Жылдың алғашқы таңы, терезеден түскен жылы сәуле',
-        tr: 'Yılın ilk sabahı, pencereden süzülen sıcak ışık',
+        tr: 'İyi ki doğmuşum. İyi ki seninle tanışmışım.',
         en: 'The first morning of the year, warmth behind frosted glass',
       },
       poeticNote: {
@@ -244,12 +244,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'february',
       index: 1,
       monthKey: 'february',
-      image: '/media/memories/february.webp',
+      image: '/media/memories/february.jpeg',
       dateLabel: '02 · 2026',
       month: { kk: 'Ақпан', tr: 'Şubat', en: 'February' },
       caption: {
         kk: 'Жаңбырдан кейінгі шамдар мен бірге жүрілген көше',
-        tr: 'Yağmur sonrası lambalar ve birlikte yürünen sokak',
+        tr: 'Seninle vakit geçirmeyi seviyorum.',
         en: 'Golden streetlamps reflecting after an evening rain',
       },
       poeticNote: {
@@ -262,12 +262,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'march',
       index: 2,
       monthKey: 'march',
-      image: '/media/memories/march.webp',
+      image: '/media/memories/march.jpeg',
       dateLabel: '03 · 2026',
       month: { kk: 'Наурыз', tr: 'Mart', en: 'March' },
       caption: {
         kk: 'Көктемнің алғашқы гүлдері мен алтын күн сәулесі',
-        tr: 'Baharın ilk çiçekleri ve altın güneş ışığı',
+        tr: 'Üni days...',
         en: 'First spring blossoms catching late afternoon light',
       },
       poeticNote: {
@@ -280,12 +280,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'april',
       index: 3,
       monthKey: 'april',
-      image: '/media/memories/april.webp',
+      image: '/media/memories/april.jpeg',
       dateLabel: '04 · 2026',
       month: { kk: 'Сәуір', tr: 'Nisan', en: 'April' },
       caption: {
         kk: 'Балкондағы таңғы әңгіме және лентамен байланған хат',
-        tr: 'Balkonda sabah sohbeti ve kurdeleli mektup',
+        tr: 'Bir ömür kendi ayaklarının üzerinde durabileceğini biliyorum ama seni sırtımda taşımayı seviyorum.',
         en: 'A sunlit balcony table and a ribbon-tied note',
       },
       poeticNote: {
@@ -298,12 +298,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'may',
       index: 4,
       monthKey: 'may',
-      image: '/media/memories/may.webp',
+      image: '/media/memories/may.jpeg',
       dateLabel: '05 · 2026',
       month: { kk: 'Мамыр', tr: 'Mayıs', en: 'May' },
       caption: {
         kk: 'Күн батардағы бақша мен жылы самал жел',
-        tr: 'Gün batımında bahçe ve ılık akşam esintisi',
+        tr: 'Çok güzeliz...',
         en: 'Golden dusk drifting through open garden branches',
       },
       poeticNote: {
@@ -316,12 +316,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'june',
       index: 5,
       monthKey: 'june',
-      image: '/media/memories/june.webp',
+      image: '/media/memories/june.jpeg',
       dateLabel: '06 · 2026',
       month: { kk: 'Маусым', tr: 'Haziran', en: 'June' },
       caption: {
         kk: 'Теңіз жағасындағы тыныш ымырт пен алтын толқындар',
-        tr: 'Deniz kıyısında dingin alacakaranlık ve altın dalgalar',
+        tr: 'Gözlerinin fanatiğiyim...',
         en: 'Quiet shoreline twilight and shimmering warm tide',
       },
       poeticNote: {
@@ -334,12 +334,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'july',
       index: 6,
       monthKey: 'july',
-      image: '/media/memories/july.webp',
+      image: '/media/memories/july.jpeg',
       dateLabel: '07 · 2026',
       month: { kk: 'Шілде', tr: 'Temmuz', en: 'July' },
       caption: {
         kk: 'Жұлдызды түндегі шырақтар мен жүректегі жылулық',
-        tr: 'Yıldızlı gecede fenerler ve kalpteki sıcaklık',
+        tr: 'Ben bitirdim, sıra sende.',
         en: 'Lantern light lingering under a deep summer sky',
       },
       poeticNote: {
@@ -352,12 +352,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'august',
       index: 7,
       monthKey: 'august',
-      image: '/media/memories/august.webp',
+      image: '/media/memories/august.jpeg',
       dateLabel: '08 · 2026',
       month: { kk: 'Тамыз', tr: 'Ağustos', en: 'August' },
       caption: {
         kk: 'Терезені бойлай өскен жүзім жапырағы мен алтын шапақ',
-        tr: 'Terası saran sarmaşıklar ve kehribar gün batımı',
+        tr: 'Mesafeler girse de aramıza, çiçekler gönderdim yollarına.',
         en: 'Late summer amber light over a quiet terrace',
       },
       poeticNote: {
@@ -370,12 +370,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'september',
       index: 8,
       monthKey: 'september',
-      image: '/media/memories/september.webp',
+      image: '/media/memories/september.jpeg',
       dateLabel: '09 · 2026',
       month: { kk: 'Қыркүйек', tr: 'Eylül', en: 'September' },
       caption: {
         kk: 'Күздің алғашқы самалы, ашық кітап пен кофе иісі',
-        tr: 'Sonbaharın ilk esintisi, açık bir kitap ve kahve kokusu',
+        tr: 'Kavuşmak...',
         en: 'Crisp September pages beside warm afternoon espresso',
       },
       poeticNote: {
@@ -388,12 +388,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'october',
       index: 9,
       monthKey: 'october',
-      image: '/media/memories/october.webp',
+      image: '/media/memories/october.jpeg',
       dateLabel: '10 · 2026',
       month: { kk: 'Қазан', tr: 'Ekim', en: 'October' },
       caption: {
         kk: 'Алтын жапырақтар төселген саябақ жолы',
-        tr: 'Altın yapraklarla örtülü park yolu',
+        tr: 'Bizim ilişkimizin kaderi... ama yine de eğlenebiliyoruz.',
         en: 'Autumn avenue carpeted in burnished gold leaves',
       },
       poeticNote: {
@@ -406,12 +406,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'november',
       index: 10,
       monthKey: 'november',
-      image: '/media/memories/november.webp',
+      image: '/media/memories/november.jpeg',
       dateLabel: '11 · 2026',
       month: { kk: 'Қараша', tr: 'Kasım', en: 'November' },
       caption: {
         kk: 'Шам жарығындағы кешкі үстел мен баяу әуен',
-        tr: 'Mum ışığında akşam sofrası ve yumuşak melodi',
+        tr: 'Sonbahar hiç bu kadar güzel hissettirmemişti.',
         en: 'Candlelit shadows, linen, and a slow evening melody',
       },
       poeticNote: {
@@ -424,12 +424,12 @@ export const experienceConfig: ExperienceConfig = {
       id: 'december',
       index: 11,
       monthKey: 'december',
-      image: '/media/memories/december.webp',
+      image: '/media/memories/december.jpeg',
       dateLabel: '12 · 2026',
       month: { kk: 'Желтоқсан', tr: 'Aralık', en: 'December' },
       caption: {
         kk: 'Жаңа жыл қарсаңындағы шамдар мен бір арман',
-        tr: 'Yeni yıl arifesinde ışıklar ve tek bir dilek',
+        tr: 'Aralık ayının fotoğrafı olmasa da Pelitözü fotoğrafını bulamadım ama bu da çok güzel...',
         en: 'Midnight evergreens aglow with one shared wish',
       },
       poeticNote: {
@@ -442,36 +442,26 @@ export const experienceConfig: ExperienceConfig = {
 
   finalLetter: {
     salutation: {
-      kk: 'Жаным, қымбаттым...',
-      tr: 'Canım, kıymetlim...',
-      en: 'My dearest love...',
+      kk: '2027 жылы бізді не күтіп тұрғанын білмейміз...',
+      tr: '2027',
+      en: 'We do not know what 2027 has in store for us...',
     },
     paragraphs: [
       {
-        kk: 'Осы бір жылдың әр күні, әр сәті сенің арқаңда ерекше нұрға бөленді. Қаңтардың аязынан бастап желтоқсанның сиқырлы түніне дейін жүрегімдегі ең жылы орын — әрдайым сен.',
-        tr: 'Bu yılın her günü, her anı senin sayende ayrı bir ışıkla doldu. Ocağın soğuğundan aralığın büyülü gecesine kadar kalbimdeki en sıcak yer hep sendin.',
-        en: 'Every day of this year carried a quieter, brighter light because of you. From January frost to the hush of December midnight, you have been the warmest corner of my heart.',
-      },
-      {
-        kk: 'Арада қашықтық болса да, дәл осы сәтте екі бөлек жерде отырып бір уақытта бір аспанға, бір отшашуға қарағанымыз — біздің хикаямыздың ең әдемі белгісі. Сен менің тыныштығым да, шабытым да, бақытым дасың.',
-        tr: 'Aramızda mesafe olsa da tam şu anda iki ayrı yerde aynı zamana, aynı gökyüzüne ve aynı havai fişeklere bakıyor olmamız hikâyemizin en güzel işareti. Sen benim huzurum, ilhamım ve mutluluğumsun.',
-        en: 'Even miles apart, knowing we are watching the same sky unfold at the very same second is the truest signature of our story. You are my calm, my inspiration, and my joy.',
-      },
-      {
-        kk: 'Келе жатқан жаңа жыл саған тек денсаулық, күлкі, мол қуаныш пен орындалған армандар әкелсін. Қолыңнан ұстап, әлі талай он екі айды бірге қарсы алғым келеді.',
-        tr: 'Gelen yeni yıl sana sağlık, gülüş, bolca neşe ve gerçek olan hayaller getirsin. Elinden tutup daha nice on iki ayı birlikte karşılamak istiyorum.',
-        en: 'May the new year bring you health, laughter, gentle mornings, and dreams fulfilled. I want to hold your hand through countless twelve-month chapters still to come.',
+        kk: 'Денсаулығымыз бен бақытымыз әрдайым жанымызда болсын.',
+        tr: '2027\'de bizi neler bekliyor bilemeyiz ama sağlık ve mutluluğumuz eksik olmasın.',
+        en: 'We cannot know what 2027 will bring, but may health and happiness always be with us.',
       },
     ],
     closing: {
-      kk: 'Жаңа жылыңмен, мәңгілік махаббатым!',
-      tr: 'Yeni yılın kutlu olsun, sonsuz aşkım!',
-      en: 'Happy New Year, my forever love!',
+      kk: 'Сені сүйемін. <3',
+      tr: 'Seni seviyorum. <3',
+      en: 'I love you. <3',
     },
     signature: {
-      kk: 'Әрдайым сенің жаныңда — шын жүректен.',
-      tr: 'Her zaman yanında — tüm kalbimle.',
-      en: 'Always beside you — with all my heart.',
+      kk: '',
+      tr: '',
+      en: '',
     },
     dateStamp: '01 · 01 · 2027',
   },
@@ -629,18 +619,18 @@ export const experienceConfig: ExperienceConfig = {
     },
     characterTitle: {
       kk: 'Сені күткен шамшырақ',
-      tr: 'Seni Bekleyen Fener',
-      en: 'The Lantern Keeper',
+      tr: 'Yeni Yıl Mesajı',
+      en: 'A New Year Message',
     },
     characterWhisper: {
       kk: 'Саған арналған соңғы хат дайын…',
-      tr: 'Sana ayrılmış son mektup hazır…',
-      en: 'A final letter written just for you is ready…',
+      tr: 'Tüm anıların ardından son mesajın seni bekliyor…',
+      en: 'Your final message is waiting after all twelve memories…',
     },
     openLetter: {
-      kk: 'Хатты оқу',
-      tr: 'Mektubu Oku',
-      en: 'Open the Letter',
+      kk: 'Соңғы хабарды көру',
+      tr: 'Son Mesajı Gör',
+      en: 'Read the Final Message',
     },
     viewCharacter: {
       kk: 'Кейіпкерді көру',
@@ -649,8 +639,8 @@ export const experienceConfig: ExperienceConfig = {
     },
     letterHeading: {
       kk: 'Жаңа жылдық хат',
-      tr: 'Yeni Yıl Mektubu',
-      en: 'A New Year Letter',
+      tr: 'Yeni Yıla Bir Mesaj',
+      en: 'A Message for the New Year',
     },
     sceneNames: {
       prestart: { kk: 'Күту сәті', tr: 'Bekleyiş', en: 'Waiting' },
@@ -681,12 +671,16 @@ export const experienceConfig: ExperienceConfig = {
 /**
  * Resolves the effective UTC start timestamp.
  * In production, uses `experienceConfig.START_AT_UTC`.
- * An optional `?start=<ISO-8601>` query parameter allows QA/preview testing
- * without editing source code.
+ * `?start=<ISO-8601>` and `?preview=fireworks` allow local QA without editing source.
  */
 export function resolveStartAtUtcMs(): { startMs: number; iso: string; isOverride: boolean } {
   try {
     const params = new URLSearchParams(window.location.search);
+    if (params.get('preview') === 'fireworks') {
+      const startMs = Date.now() - 1_500;
+      return { startMs, iso: new Date(startMs).toISOString(), isOverride: true };
+    }
+
     const override = params.get('start');
     if (override) {
       const parsed = Date.parse(override);

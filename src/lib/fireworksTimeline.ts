@@ -1,4 +1,4 @@
-export type FireworkStyle = 'peony' | 'chrysanthemum' | 'willow' | 'ring';
+export type FireworkStyle = 'peony' | 'chrysanthemum' | 'willow' | 'ring' | 'heart';
 
 export interface DeterministicShell {
   id: number;
@@ -27,12 +27,12 @@ export interface DeterministicShell {
 }
 
 const PALETTES: [string, string][] = [
-  ['#f4d08a', '#fff6df'], // Champagne Gold
-  ['#e8b878', '#fbe5c2'], // Antique Amber
-  ['#dfa184', '#fce8dc'], // Warm Rose Gold
-  ['#f7e6c4', '#ffffff'], // Ivory Spark
-  ['#d89a6e', '#f7d6a8'], // Copper Flame
-  ['#c9b18f', '#f5efe6'], // Pearl Silk
+  ['#e7bd53', '#fff3c8'], // New Year Gold
+  ['#c94b58', '#ffd4c8'], // Cranberry
+  ['#3caa79', '#c4f1d9'], // Evergreen
+  ['#82c8e8', '#e3f7ff'], // Winter Blue
+  ['#f18a61', '#ffe1c7'], // Celebration Coral
+  ['#f4e8d0', '#ffffff'], // Snowlight
 ];
 
 const STYLES: FireworkStyle[] = ['peony', 'chrysanthemum', 'willow', 'ring'];
@@ -83,15 +83,20 @@ export function buildFireworksSchedule(durationSec = 30): DeterministicShell[] {
   // Opening solemn burst
   pushShell(1.4, 0.5, 0.27, 1.15, 'chrysanthemum');
 
-  // Act I: Graceful cadence (3s - 12s)
-  for (let t = 3.1; t < 12.2; t += 1.65) {
+  // Act I: Paired volleys build a lively opening without rapid full-screen flashes.
+  for (let t = 3.1; t < 12.2; t += 1.15) {
+    const burstSec = t + (rng() - 0.5) * 0.28;
+    const burstX = 0.18 + rng() * 0.64;
+    const burstY = 0.17 + rng() * 0.25;
     pushShell(
-      t + (rng() - 0.5) * 0.35,
-      0.18 + rng() * 0.64,
-      0.17 + rng() * 0.25,
-      0.85 + rng() * 0.35
+      burstSec,
+      burstX,
+      burstY,
+      0.95 + rng() * 0.35
     );
+    pushShell(burstSec + 0.26, 1 - burstX, burstY + 0.035, 0.78 + rng() * 0.25);
   }
+  pushShell(8.7, 0.32, 0.2, 0.95, 'heart');
 
   // Act II: Twin mirrored harmonies (12.5s - 21.5s)
   pushShell(13.2, 0.28, 0.24, 1.05, 'ring');
@@ -101,16 +106,22 @@ export function buildFireworksSchedule(durationSec = 30): DeterministicShell[] {
   pushShell(17.85, 0.78, 0.28, 0.95, 'peony');
   pushShell(19.9, 0.38, 0.22, 1.1, 'chrysanthemum');
   pushShell(20.3, 0.62, 0.25, 1.1, 'chrysanthemum');
+  pushShell(18.9, 0.72, 0.21, 0.92, 'heart');
 
-  // Act III: Grand champagne finale (22s - 28.5s)
-  for (let t = 22.0; t < durationSec - 2.2; t += 0.9) {
+  // Act III: Dense alternating volleys create a broad celebratory canopy.
+  for (let t = 22.0; t < durationSec - 2.2; t += 0.62) {
+    const burstSec = t + (rng() - 0.5) * 0.14;
+    const burstX = 0.15 + rng() * 0.7;
+    const burstY = 0.14 + rng() * 0.28;
     pushShell(
-      t + (rng() - 0.5) * 0.18,
-      0.15 + rng() * 0.7,
-      0.14 + rng() * 0.28,
-      0.95 + rng() * 0.4
+      burstSec,
+      burstX,
+      burstY,
+      1.05 + rng() * 0.4
     );
+    pushShell(burstSec + 0.2, 1 - burstX, Math.max(0.13, burstY - 0.045), 0.82 + rng() * 0.35);
   }
+  pushShell(24.8, 0.5, 0.18, 1.08, 'heart');
 
   // Final crown triad bursting cleanly before transition to the egg scene at 30s
   pushShell(durationSec - 3.6, 0.3, 0.24, 1.18, 'willow');

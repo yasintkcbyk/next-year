@@ -10,8 +10,7 @@ interface FinaleSceneProps {
 
 export function FinaleScene({ locale, autoLetterStage }: FinaleSceneProps) {
   const [manualView, setManualView] = useState<'auto' | 'character' | 'letter'>('auto');
-  // Letter always opens in authentic Kazakh by default while offering instant trilingual reading toggle.
-  const [letterLocale, setLetterLocale] = useState<Locale>('kk');
+  const [letterLocale, setLetterLocale] = useState<Locale>('tr');
 
   const showLetter =
     manualView === 'letter' ? true : manualView === 'character' ? false : autoLetterStage;
