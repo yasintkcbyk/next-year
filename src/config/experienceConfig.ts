@@ -672,6 +672,7 @@ export const experienceConfig: ExperienceConfig = {
  * Resolves the effective UTC start timestamp.
  * In production, uses `experienceConfig.START_AT_UTC`.
  * `?start=<ISO-8601>` and `?preview=fireworks` allow local QA without editing source.
+ * Normal page loads always use a fresh 10-second countdown, independent of the system date.
  */
 export function resolveStartAtUtcMs(): { startMs: number; iso: string; isOverride: boolean } {
   try {
@@ -691,10 +692,10 @@ export function resolveStartAtUtcMs(): { startMs: number; iso: string; isOverrid
   } catch {
     // Ignore malformed query string
   }
-  const parsed = Date.parse(experienceConfig.START_AT_UTC);
+  const startMs = Date.now() + 10_000;
   return {
-    startMs: Number.isFinite(parsed) ? parsed : Date.now(),
-    iso: experienceConfig.START_AT_UTC,
+    startMs,
+    iso: new Date(startMs).toISOString(),
     isOverride: false,
   };
 }
